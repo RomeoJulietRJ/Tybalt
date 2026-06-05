@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TikTok Mock</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin:0; padding:0; }
+body { font-family:'Inter',sans-serif; background:#000000; color:#fff; display:flex; min-height:100vh; }
+
+/* ===== Sidebar ===== */
+.sidebar {
+  width: 250px; background-color: #1e1e1e;
+  padding: 20px; display: flex; flex-direction: column;
+  gap: 15px; height: 150vh;
+}
+.logo { display:flex; justify-content:center; margin-bottom:25px; }
+.tiktok-logo { width:200px; }
+.sidebar-item {
+  display:flex; align-items:center; gap:12px;
+  padding:10px; border-radius:10px; cursor:pointer;
+  color:#fff; transition: background 0.2s,color 0.2s;
+}
+.sidebar-item img.icon { width:20px; height:20px; filter:invert(100%); }
+.sidebar-item:hover { background:#2a2a2a; }
+.sidebar-item.active { background:#ff2d55; color:#fff; }
+.sidebar-item.active img.icon { filter:invert(0%); }
+
+@media (max-width:768px) {
+  .sidebar { flex-direction:row; width:100%; padding:10px; overflow-x:auto; height:auto; }
+  .sidebar-item { flex:none; }
+  .logo { margin-bottom:0; margin-right:-10px; }
+}
+
+/* ===== Main Content ===== */
+.main-content { flex:1; display:flex; flex-direction:column; padding:20px; overflow-y:auto; }
+
+/* ===== Profile Section ===== */
+.profile-section { display:flex; flex-direction:column; align-items:center; margin-bottom:25px; }
+.profile-pic { width:120px; height:120px; border-radius:50%; background-image: url('pfp1.png'); background-size: cover; background-position: top; background-repeat: no-repeat; margin-bottom:15px; }
+.username-lock { display:flex; align-items:center; gap:6px; margin-bottom:10px; }
+.username-lock .lock-icon { font-size:16px; }
+.display-name { color:#aaa; margin-bottom:15px; }
+.profile-buttons { display:flex; gap:10px; margin-bottom:15px; }
+.follow-btn { background:#ff2d55; border:none; padding:6px 16px; border-radius:4px; cursor:pointer; color:#fff; }
+.message-btn { background:#3a3a3a; border:none; padding:6px 16px; border-radius:4px; cursor:pointer; color:#fff; }
+.stats-row { display:flex; gap:20px; color:#aaa; }
+
+/* ===== Tabs (Icons) ===== */
+.tabs { display:flex; justify-content:center; gap:35px; margin:20px 0; border-bottom:1px solid #333; }
+.tab { padding-bottom:10px; cursor:pointer; display:flex; justify-content:center; align-items:center; }
+.tab.active img { border-bottom:2px solid #ff2d55; border-radius:2px; }
+.tab-icon { width:28px; height:28px; filter:invert(100%); transition: filter 0.2s; }
+.tab:hover img { filter:invert(50%); }
+
+/* ===== Posts Grid ===== */
+.posts-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:15px; }
+.post-box {
+  background:#2a2a2a; height:200px; border-radius:8px; cursor:pointer;
+  display:flex; justify-content:center; align-items:center; color:#888; font-size:14px;
+  background-size:cover; background-position:center;
+}
+
+/* ===== Footer ===== */
+.footer { margin-top:180px; border-top:1px solid #333; padding-top:20px;
+  font-size:12px; color:#777; display:flex; justify-content:space-between; flex-wrap:wrap; }
+.footer div { margin-bottom:5px; }
+
+/* ===== Popup ===== */
+.popup-overlay {
+  position:fixed; top:0; left:0; right:0; bottom:0;
+  background:rgba(0,0,0,0.85); display:none;
+  justify-content:center; align-items:center; z-index:1000;
+}
+
+.popup {
+  background:#1e1e1e;
+  border-radius:12px;
+  width:750px;
+  height:550px;
+  display:flex;
+  overflow:visible;
+  position:relative;
+}
+
+.image-section {
+  width:350px;
+  height:550px;
+  flex-shrink:0;
+  background:black;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.image-section img {
+  width:350px;
+  height:550px;
+  object-fit:cover;
+}
+
+.post-box video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.image-section{
+    position:relative;
+}
+
+.info-section {
+  flex:1;
+  padding:20px;
+}
+
+.comments-section{
+    display:none;
+    margin-top:15px;
+    border-top:1px solid #333;
+    padding-top:15px;
+    max-height:250px;
+    overflow-y:auto;
+}
+
+.comment{
+    display:flex;
+    gap:10px;
+    margin-bottom:15px;
+    padding-bottom:10px;
+    border-bottom:1px solid #333;
+}
+
+.comment p{
+    color:#ccc;
+    margin-top:4px;
+}
+
+.comment strong{
+    color:white;
+}
+
+.comment-pfp{
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    object-fit:cover;
+}
+
+.comment-image{
+    width:120px;
+    border-radius:10px;
+    margin-top:8px;
+    display:block;
+}
+
+#prevBtn,
+#nextBtn{
+    position:absolute;
+    top:50%;
+    transform:translateY(-50%);
+    z-index:5;
+    background:rgba(0,0,0,.6);
+    color:white;
+    border:none;
+    padding:10px;
+    cursor:pointer;
+}
+
+#prevBtn{
+    left:10px;
+}
+
+#nextBtn{
+    right:10px;
+}
+.info-section { width:350px; padding:20px; display:flex; flex-direction:column; gap:15px; overflow-y:auto; }
+.close-btn { position:absolute; top:15px; right:25px; font-size:28px; cursor:pointer; }
+
+.caption { color:#ddd; margin-bottom:15px; }
+.info-section .profile-buttons { display:flex; flex-direction:column; gap:10px; }
+.like-btn, .share-btn, .comment-btn {
+  background:#3a3a3a; border:none; padding:6px 12px; border-radius:4px;
+  cursor:pointer; color:#fff; font-size:14px;
+}
+.like-btn:hover { background:#ff2d55; }
+.share-btn:hover, .comment-btn:hover { background:#555; }
+
+@media(max-width:768px){
+  body{flex-direction:column;}
+  .sidebar{flex-direction:row;width:100%;overflow-x:auto;gap:10px;}
+  .main-content{padding:10px;}
+  .popup{flex-direction:column;}
+  .info-section{width:100%;}
+  .image-section{height:300px;}
+}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="logo">
+    <img src="tiktoklogo.png" alt="TikTok Logo" class="tiktok-logo">
+  </div>
+  <div class="sidebar-item active"><img src="home.png" class="icon">For You</div>
+  <div class="sidebar-item"><img src="shop.png" class="icon">Shop</div>
+  <div class="sidebar-item"><img src="explore.png" class="icon">Explore</div>
+  <div class="sidebar-item"><img src="follow.jpg" class="icon">Following</div>
+  <div class="sidebar-item"><img src="friends.svg" class="icon">Friends</div>
+  <div class="sidebar-item"><img src="live.svg" class="icon">LIVE</div>
+  <div class="sidebar-item"><img src="message.svg" class="icon">Messages</div>
+  <div class="sidebar-item"><img src="activity.svg" class="icon">Activity</div>
+  <div class="sidebar-item"><img src="pfp.png" class="icon">Profile</div>
+  <div class="sidebar-item"><img src="more.png" class="icon">More</div>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+  <div class="profile-section">
+    <div class="profile-pic"></div>
+    <div class="username-lock"><strong>@K1ngRomeo</strong> <span class="lock-icon">💘</span></div>
+    <div class="display-name">Romeo Montague</div>
+    <div class="profile-buttons">
+      <button class="follow-btn">Follow</button>
+      <button class="message-btn">Message</button>
+    </div>
+    <div class="stats-row">
+      <div><strong>100</strong> Following</div>
+      <div><strong>67.9K</strong> Followers</div>
+      <div><strong>1M</strong> Likes</div>
+    </div>
+  </div>
+
+  <!-- Tabs with icons -->
+  <div class="tabs">
+    <div class="tab active"><img src="posts.png" alt="Posts" class="tab-icon"></div>
+    <div class="tab"><img src="repost.png" alt="Reposts" class="tab-icon"></div>
+    <div class="tab"><img src="likes.png" alt="Likes" class="tab-icon"></div>
+    <div class="tab"><img src="drafts.png" alt="Drafts" class="tab-icon"></div>
+    <div class="tab"><img src="favorites.png" alt="Favorites" class="tab-icon"></div>
+  </div>
+
+  <!-- Posts Grid -->
+  <div class="posts-grid" id="postsGrid">
+      <div class="post-box" style="background-image:url('arby.png')" data-id="post0.1" onclick="openPopup(this.dataset.id)"></div>
+<div class="post-box" style="background-image:url('window.png')" data-id="post0" onclick="openPopup(this.dataset.id)"></div>
+     <div class="post-box" style="background-image:url('post11.jpg')" data-id="post1" onclick="openPopup(this.dataset.id)"></div>
+      <div class="post-box" style="background-image:url('post3.jpg')" data-id="post3" onclick="openPopup(this.dataset.id)"></div>
+    <div class="post-box" style="background-image:url('post4.png')" data-id="post4" onclick="openPopup(this.dataset.id)"></div>
+    <div class="post-box" style="background-image:url('post5.jpg')" data-id="post5" onclick="openPopup(this.dataset.id)"></div>
+    <div class="post-box" style="background-image:url('post1.jpg')" data-id="post6" onclick="openPopup(this.dataset.id)"></div>
+<div class="post-box" style="background-image:url('post2.jpeg')" data-id="post2" onclick="openPopup(this.dataset.id)"></div>
+    <div class="post-box" style="background-image:url('post2.jpg')" data-id="post7" onclick="openPopup(this.dataset.id)"></div>
+  </div>
+
+  <div class="footer">
+    <div>Company | Programs | Terms & Policies</div>
+    <div>© 2026 TikTok</div>
+  </div>
+</div>
+
+<!-- Popup -->
+<div class="popup-overlay" id="popup">
+  <div class="popup">
+    <div class="image-section">
+
+    <button id="prevBtn">◀</button>
+
+    <img id="popupImage" src="" alt="Post Image">
+
+    <button id="nextBtn">▶</button>
+
+    <video id="popupVideo" controls style="display:none; width:100%; height:100%;">
+        <source src="" type="video/mp4">
+    </video>
+
+</div>
+    <div class="info-section">
+      <div class="username-lock"><strong>@username</strong> <span class="lock-icon">🔒</span></div>
+      <div class="display-name">Display Name</div>
+      <div class="caption">Caption goes here</div>
+      <div class="profile-buttons">
+        <button class="like-btn">❤️ Like</button>
+        <button class="share-btn">🔗 Share</button>
+        <button class="comment-btn" onclick="toggleComments()">💬 Comment</button>
+      </div>
+<div class="comments-section" id="commentsSection"></div>
+    </div>
+    <div class="close-btn" onclick="closePopup()">×</div>
+  </div>
+</div>
+
+<script>
+const posts = [
+  
+{ id:'post0.1', image: 'arby.png', username: '@K1ngRomeo', displayName:'She said yes to getting married at Arbys😍😍🥰', caption: '#SheDownImDown #SheReadySoimReady', comments:[{user: '@Tybalt_Capulet', pfp:'pfp2.jpg', picComment: 'sun.jpg'}, {user: '@K1ngRomeo', pfp:'pfp1.png', text:"hater u js mad it ain't u"}] },
+{ id:'post0', image:'window.png', username:'@K1ngRomeo', displayName:"when you're around, the sun never sets <3", caption:'#fyp #nudge #loveatfirstsight', comments:[{user: '@Unknown919', text: 'Damn who that?', pfp: 'black.jpg', picComment: 'sideye.jpg'}] },
+{ id:'post1', 
+    images:[
+  'post11.jpg', 
+  'post12.jpg',
+  'post13.png',
+  'post14.png'
+   ],
+username:'@K1ngRomeo', displayName:'Went to the Capulet Ball...mightve js found my ball 👀', caption:'Benvolio said there would be other girls here 🤷‍♂️👀 #fyp #fineshyt #boy #Montagues&Capulets' },
+  { id:'post3', image:'post3.jpg', username:'@K1ngRomeo', displayName:'Objects in the camera are cuter than they appear 😉', caption:'#fyp #xyzbca' },
+  { id:'post4', image:'post4.png', username:'@K1ngRomeo', displayName:'A little sum for the ladies ;)', caption:'#fyp #foryoupage #viral' },
+  { id:'post5', image:'post5.jpg', username:'@K1ngRomeo', displayName:'I would flex, but I dont want to make the rest of the arena look bad', caption:'#fyp #goviral #tiktok' },
+  { id:'post6', image:'post1.jpg', username:'@K1ngRomeo', displayName:'They say good things take time, which explains why Im always late ;)', caption:'#fyp #viral #xyz' },
+{ id:'post2', image:'post2.jpeg', video:'rizz.mp4', username:'@K1ngRomeo', displayName:'Eyes only for you, my dearest R', caption:'#fyp #whiteboyinLove #wantthatneedthat' },
+  { id:'post7', image:'post2.jpg', username:'@K1ngRomeo', displayName:'My hobbies include overthinking and wondering if I look better in R or J ;)', caption:'#fyp #tiktok #goviral' }
+];
+
+let currentSlide = 0;
+let currentImages = [];
+
+function openPopup(postId){
+  const post = posts.find(p => p.id === postId);
+  if(!post) return;
+
+  const popup = document.getElementById('popup');
+  const imgEl = document.getElementById('popupImage');
+  const videoEl = document.getElementById('popupVideo');
+
+  if(post.images){
+
+      currentImages = post.images;
+      currentSlide = 0;
+
+      imgEl.style.display = "block";
+      videoEl.style.display = "none";
+
+      imgEl.src = currentImages[0];
+
+      document.getElementById("prevBtn").style.display = "block";
+      document.getElementById("nextBtn").style.display = "block";
+
+  }
+  else if(post.video){
+
+      imgEl.style.display = "none";
+      videoEl.style.display = "block";
+
+      document.getElementById("prevBtn").style.display = "none";
+      document.getElementById("nextBtn").style.display = "none";
+
+      videoEl.src = post.video;
+      videoEl.load();
+
+  }
+  else{
+
+      videoEl.style.display = "none";
+      imgEl.style.display = "block";
+
+      document.getElementById("prevBtn").style.display = "none";
+      document.getElementById("nextBtn").style.display = "none";
+
+      imgEl.src = post.image;
+  }
+
+  
+  popup.querySelector('.username-lock strong').textContent = post.username;
+  popup.querySelector('.display-name').textContent = post.displayName;
+  popup.querySelector('.caption').textContent = post.caption;
+document.getElementById("commentsSection").style.display = "none";
+ 	const commentsSection =
+    document.getElementById("commentsSection");
+
+
+
+commentsSection.innerHTML = "<h2>Comments</h2>";
+
+if(post.comments){
+
+    post.comments.forEach(comment => {
+
+        commentsSection.innerHTML += `
+        <div class="comment">
+
+            <img src="${comment.pfp || 'defaultpfp.png'}"
+                 class="comment-pfp">
+
+            <div>
+                <strong>${comment.user}</strong>
+
+                ${comment.text ? `<p>${comment.text}</p>` : ''}
+
+                ${comment.picComment ? `
+                    <img src="${comment.picComment}"
+                         class="comment-image">
+                ` : ''}
+            </div>
+
+        </div>
+        `;
+
+    });
+
+} 
+	popup.style.display = 'flex';
+}
+
+document.getElementById("nextBtn").onclick = () => {
+    if(currentSlide < currentImages.length - 1){
+        currentSlide++;
+        document.getElementById("popupImage").src =
+            currentImages[currentSlide];
+    }
+};
+
+document.getElementById("prevBtn").onclick = () => {
+    if(currentSlide > 0){
+        currentSlide--;
+        document.getElementById("popupImage").src =
+            currentImages[currentSlide];
+    }
+};
+function closePopup(){
+  const popup = document.getElementById('popup');
+  const videoEl = document.getElementById('popupVideo');
+
+  videoEl.pause();
+  videoEl.currentTime = 0;
+
+  popup.style.display = 'none';
+}
+
+function toggleComments(){
+    const comments =
+        document.getElementById("commentsSection");
+
+    if(comments.style.display === "none"){
+        comments.style.display = "block";
+    } else {
+        comments.style.display = "none";
+    }
+}
+</script>
+</body>
+</html>
